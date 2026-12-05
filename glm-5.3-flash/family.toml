@@ -1,0 +1,19 @@
+family = "glm-5.3-flash"
+aliases = [
+    "glm53f",
+    "glm 5.3 flash",
+    "zai-org/GLM-5.3-Flash-BF16",
+    "zai-org/GLM-5.3-Flash",
+]
+license = "mit"
+gated = false
+
+[[pick]]
+recipe = "exlr8-bit201-k4sh.toml"
+tested = ["rtx-pro-6000"]
+
+[pick.needs]
+bytes = 86919671736
+arch = "glm53f"
+tesserax = ">=0.5.11"
+files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k2.safetensors"]
