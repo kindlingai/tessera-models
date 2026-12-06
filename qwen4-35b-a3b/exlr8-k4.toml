@@ -48,10 +48,10 @@ reuse_prefix = true
 sampling_defaults = "model"
 
 [config."generation_config.json"]
-temperature = 0.7
+temperature = 1.0
 top_p = 0.95
 top_k = 20
-min_p = 0.05
+min_p = 0.0
 
 [profile.default]
 about = "32+ GB GPU default (e.g. RTX 5090): MXFP8 dense, 512K FP8 KV (4 slots), no MTP"
