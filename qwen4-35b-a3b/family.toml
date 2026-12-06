@@ -1,0 +1,43 @@
+family = "qwen4-35b-a3b"
+aliases = [
+  "qwen4",
+  "qwen 4",
+  "qwen4 35b",
+  "qwen4 35b a3b",
+  "qwen 4 35b",
+  "qwen 4 35b a3b",
+  "Qwen/Qwen4-35B-A3B",
+  "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
+]
+license = "apache-2.0"
+gated = false
+
+[[pick]]
+recipe = "exlr8-k4.toml"
+tested = ["dgx-spark-gb10", "rtx-5090"]
+
+[pick.needs]
+bytes = 24585211888
+arch = "qwen4_exp"
+tesserax = ">=0.6.0"
+files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k4.safetensors"]
+
+[[pick]]
+recipe = "exlr8-k3.toml"
+tested = []
+
+[pick.needs]
+bytes = 20558680048
+arch = "qwen4_exp"
+tesserax = ">=0.6.0"
+files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k3.safetensors"]
+
+[[pick]]
+recipe = "exlr8-k2.toml"
+tested = []
+
+[pick.needs]
+bytes = 16532148208
+arch = "qwen4_exp"
+tesserax = ">=0.6.0"
+files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k2.safetensors"]
