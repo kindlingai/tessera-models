@@ -19,7 +19,7 @@ tested = ["dgx-spark-gb10", "rtx-5090"]
 [pick.needs]
 bytes = 24585211888
 arch = "qwen4_exp"
-tesserax = ">=0.6.0"
+tesserax = ">=0.6.6"
 files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k4.safetensors"]
 
 [[pick]]
@@ -29,7 +29,7 @@ tested = []
 [pick.needs]
 bytes = 20558680048
 arch = "qwen4_exp"
-tesserax = ">=0.6.0"
+tesserax = ">=0.6.6"
 files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k3.safetensors"]
 
 [[pick]]
@@ -39,5 +39,5 @@ tested = []
 [pick.needs]
 bytes = 16532148208
 arch = "qwen4_exp"
-tesserax = ">=0.6.0"
+tesserax = ">=0.6.6"
 files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k2.safetensors"]
