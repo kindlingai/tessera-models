@@ -1,10 +1,12 @@
-# Qwen4-35B-A3B EXLR8 k4 (BF16 compute, INT4 head, FP8 KV, prefix reuse, Vision) for 24+ GB CUDA GPUs and DGX Spark.
+# Qwen4-35B-A3B EXLR8 k4 (BF16 compute, FP8 KV, prefix reuse, Vision) for 24+ GB CUDA GPUs, DGX Spark, and 48+ GB Apple Silicon Macs.
+# Auto-selects 10.56 GB nf4_row PLE (@1466d791) on low-RAM hosts (<56 GiB discrete / <88 GiB unified Metal)
+# and 40.96 GB BF16 PLE (@161790ba) on >=56 GiB discrete hosts, >=88 GiB Metal Macs, and 128 GB DGX Spark.
 name = "qwen4-35b-a3b-exlr8-k4"
-about = "Qwen4-35B-A3B EXLR8 k4 (INT4 head, FP8 KV) with 512K KV MXFP8 default for 32+ GB GPUs, 64K KV INT4-dense profile for 24 GB GPUs, and auto-matched DGX Spark profile (2M KV, MTP-3)"
-default_profile = "default"
+about = "Qwen4-35B-A3B EXLR8 k4 with host-RAM-aware PLE selection (10.56 GB nf4_row default for <56 GiB hosts, 40.96 GB BF16 for >=56 GiB hosts), 24 GB CUDA profile, Metal profiles, and DGX Spark DFlash2 profile"
+default_profile = "small"
 
 [weights]
-hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@96d0fd418bbcb9b3a84a22d8645e3d5c99da18f6"
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7"
 
 [lower]
 compute = "bf16"
@@ -31,6 +33,8 @@ shape = [
   ["picked_trellis_decode:fc1_k3_min_blocks,rows=1..1,chip=sm_121", 14],
   ["fast_qsa_dense_attend:min_rows,rows=17..1024,chip=sm_121", 125],
   ["trellis_pre_sk:splits,rows=17..1024,chip=sm_121", 7],
+  ["cuda_delta_tree_wy:min_rows,rows=2..16,chip=sm_121", 17],
+  ["conv_silu_rms_cuda:walk_rows,rows=2..16,chip=sm_121", 4],
 ]
 
 [serve]
@@ -49,15 +53,23 @@ sampling_defaults = "model"
 
 [config."generation_config.json"]
 temperature = 0.7
+think_temperature = 1.0
 top_p = 0.95
 top_k = 20
 min_p = 0.05
 
-[profile.default]
-about = "32+ GB GPU default (e.g. RTX 5090): MXFP8 dense, 512K FP8 KV (4 slots), no MTP"
+[profile.small]
+about = "32+ GB CUDA GPU on <56 GiB host RAM: 10.56 GB nf4_row PLE (@1466d791), MXFP8 dense, 512K FP8 KV (4 slots)"
+
+[profile.full]
+about = "32+ GB CUDA GPU on >=56 GiB host RAM: 40.96 GB BF16 PLE (@161790ba), MXFP8 dense, 512K FP8 KV (4 slots)"
+filter = { min_host_gib = 56.0 }
+
+[profile.full.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
 
 [profile.gpu-24gb]
-about = "24 GB CUDA GPU (<=26 GiB VRAM): INT4-g32 dense, 64K FP8 KV (2 slots), fits in 20.95 GB (19.51 GiB)"
+about = "24 GB CUDA GPU (<=26 GiB VRAM) on <56 GiB host RAM: 10.56 GB nf4_row PLE, INT4-g32 dense, 64K FP8 KV (2 slots)"
 filter = { backend = "cuda", gpus = 1, max_vram_gib = 26.0 }
 
 [profile.gpu-24gb.serve]
@@ -67,12 +79,73 @@ kv_cache_tokens = 65536
 slots = 2
 max_batch_rows = 512
 
+[profile.gpu-24gb-full]
+about = "24 GB CUDA GPU (<=26 GiB VRAM) on >=56 GiB host RAM: 40.96 GB BF16 PLE, INT4-g32 dense, 64K FP8 KV (2 slots)"
+filter = { backend = "cuda", gpus = 1, max_vram_gib = 26.0, min_host_gib = 56.0 }
+
+[profile.gpu-24gb-full.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
+
+[profile.gpu-24gb-full.serve]
+weight_dtype = "int4_g32"
+max_model_len = 65536
+kv_cache_tokens = 65536
+slots = 2
+max_batch_rows = 512
+
+[profile.metal]
+about = "Apple Silicon Metal (<88 GiB unified RAM, e.g. 48-64 GB): 10.56 GB nf4_row PLE, Q4_0 head, 256K FP8 KV (4 slots)"
+filter = { backend = "metal", integrated = true }
+unset = ["weight_dtype"]
+
+[profile.metal.serve]
+head_dtype = "q4_0"
+kv_dtype = "fp8"
+max_model_len = 262144
+kv_cache_tokens = 262144
+slots = 4
+max_batch_rows = 512
+
+[profile.metal-full]
+about = "Apple Silicon Metal (>=88 GiB unified RAM, e.g. 96-256 GB): 40.96 GB BF16 PLE, Q4_0 head, 256K FP8 KV (4 slots)"
+filter = { backend = "metal", integrated = true, min_host_gib = 88.0 }
+unset = ["weight_dtype"]
+
+[profile.metal-full.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
+
+[profile.metal-full.serve]
+head_dtype = "q4_0"
+kv_dtype = "fp8"
+max_model_len = 262144
+kv_cache_tokens = 262144
+slots = 4
+max_batch_rows = 512
+
 [profile.dgx-spark]
-about = "1x DGX Spark (GB10, 128 GB unified) with 2M FP8 KV (8 slots) and native MTP-3"
+about = "1x DGX Spark (GB10, 128 GB unified): 40.96 GB BF16 PLE, MXFP8 dense+head, 2M FP8 KV (8 slots), DFlash2 drafter"
 filter = { backend = "cuda", arch = "sm_121*", gpus = 1, min_vram_gib = 110, integrated = true }
 
+[profile.dgx-spark.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
+extra = { draft = "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8" }
+
 [profile.dgx-spark.serve]
+head_dtype = "mxfp8"
 max_model_len = 1048576
 kv_cache_tokens = 2097152
 slots = 8
-mtp = 3
+guided = true
+
+[profile.dgx-spark-small]
+about = "1x DGX Spark (GB10) low-RAM option: 10.56 GB nf4_row PLE, MXFP8 dense+head, 2M FP8 KV (8 slots), DFlash2 drafter"
+
+[profile.dgx-spark-small.weights]
+extra = { draft = "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8" }
+
+[profile.dgx-spark-small.serve]
+head_dtype = "mxfp8"
+max_model_len = 1048576
+kv_cache_tokens = 2097152
+slots = 8
+guided = true

@@ -1,9 +1,10 @@
-# Qwen4-35B-A3B EXLR8 k3 (BF16 dense, BF16 compute, INT4 head, 256K FP8 KV, prefix reuse, Vision) for 24 GB GPUs.
+# Qwen4-35B-A3B EXLR8 k3 (BF16 dense, BF16 compute, 256K FP8 KV, prefix reuse, Vision) for 24 GB GPUs and 32-48 GB Macs.
 name = "qwen4-35b-a3b-exlr8-k3"
-about = "Qwen4-35B-A3B EXLR8 k3 (BF16 dense, INT4 head, FP8 KV) with 256K pooled FP8 KV (4 slots) and prefix reuse"
+about = "Qwen4-35B-A3B EXLR8 k3 (BF16 dense, 256K pooled FP8 KV, 4 slots) with host-RAM-aware PLE selection (10.56 GB nf4_row default, 40.96 GB BF16 on >=56 GiB discrete CUDA or >=88 GiB Metal)"
+default_profile = "small"
 
 [weights]
-hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@96d0fd418bbcb9b3a84a22d8645e3d5c99da18f6"
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7"
 
 [lower]
 compute = "bf16"
@@ -23,6 +24,36 @@ sampling_defaults = "model"
 
 [config."generation_config.json"]
 temperature = 0.7
+think_temperature = 1.0
 top_p = 0.95
 top_k = 20
 min_p = 0.05
+
+[profile.small]
+about = "Low host-RAM default (<56 GiB discrete CUDA): 10.56 GB nf4_row PLE (@1466d791), 256K FP8 KV (4 slots)"
+
+[profile.full]
+about = "Full host-RAM discrete CUDA (>=56 GiB host RAM): 40.96 GB BF16 PLE (@161790ba), 256K FP8 KV (4 slots)"
+filter = { backend = "cuda", min_host_gib = 56.0 }
+
+[profile.full.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
+
+[profile.metal]
+about = "Apple Silicon Metal (32-48 GB unified RAM): 10.56 GB nf4_row PLE (@1466d791), Q4_0 head, 256K FP8 KV (4 slots)"
+filter = { backend = "metal", integrated = true }
+
+[profile.metal.serve]
+head_dtype = "q4_0"
+max_batch_rows = 512
+
+[profile.metal-full]
+about = "Apple Silicon Metal (>=88 GiB unified RAM): 40.96 GB BF16 PLE (@161790ba), Q4_0 head, 256K FP8 KV (4 slots)"
+filter = { backend = "metal", integrated = true, min_host_gib = 88.0 }
+
+[profile.metal-full.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
+
+[profile.metal-full.serve]
+head_dtype = "q4_0"
+max_batch_rows = 512
