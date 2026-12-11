@@ -8,7 +8,7 @@ recipe = "exlr8-k4.toml"
 tested = ["dgx-spark-gb10"]
 
 [pick.needs]
-bytes = 90845423724
+bytes = 84741850326
 arch = "hy4"
 tesserax = ">=0.5.1"
 files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k4.safetensors"]
@@ -18,7 +18,7 @@ recipe = "exlr8-bit350-v3.toml"
 tested = ["rtx-pro-6000"]
 
 [pick.needs]
-bytes = 90845423724
+bytes = 84741850326
 arch = "hy4"
 tesserax = ">=0.5.1"
 files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k4.safetensors"]
@@ -28,7 +28,7 @@ recipe = "exlr8-k3.toml"
 tested = []
 
 [pick.needs]
-bytes = 72200497260
+bytes = 66096923862
 arch = "hy4"
 tesserax = ">=0.5.1"
 files = ["dense/*.safetensors", "experts/*.index.safetensors", "experts/*.k3.safetensors"]
