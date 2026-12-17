@@ -23,24 +23,23 @@ reuse_prefix = true
 sampling_defaults = "model"
 
 [config."generation_config.json"]
-temperature = 0.7
-think_temperature = 1.0
+temperature = 1.0
 top_p = 0.95
 top_k = 20
-min_p = 0.05
+min_p = 0.0
 
 [profile.small]
-about = "Low host-RAM default (<56 GiB discrete CUDA): 10.56 GB nf4_row PLE (@1466d791), 128K FP8 KV (1 slot)"
+about = "Low host-RAM default (<56 GiB discrete CUDA): legacy 10.56 GB nf4_row PLE (@1466d791), 128K FP8 KV (1 slot)"
 
 [profile.full]
-about = "Full host-RAM discrete CUDA (>=56 GiB host RAM): 40.96 GB BF16 PLE (@161790ba), 128K FP8 KV (1 slot)"
+about = "Full host-RAM discrete CUDA (>=56 GiB host RAM): EXLR8 v2 40.96 GB BF16 PLE (@d6134ef5), 128K FP8 KV (1 slot)"
 filter = { backend = "cuda", min_host_gib = 56.0 }
 
 [profile.full.weights]
-hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@d6134ef55ec96d81ea226208105d63dbee8b08f8"
 
 [profile.metal]
-about = "Apple Silicon Metal (24 GB unified RAM): 10.56 GB nf4_row PLE (@1466d791), Q4_0 head, 128K FP8 KV (2 slots)"
+about = "Apple Silicon Metal (24 GB unified RAM): legacy 10.56 GB nf4_row PLE (@1466d791), Q4_0 head, 128K FP8 KV (2 slots)"
 filter = { backend = "metal", integrated = true }
 
 [profile.metal.serve]
