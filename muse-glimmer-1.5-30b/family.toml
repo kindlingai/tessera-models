@@ -1,0 +1,14 @@
+family = "muse-glimmer-1.5-30b"
+aliases = ["Muse Glimmer 1.5 30B NVFP4", "meta-models/Muse-Glimmer-1.5-30B-NVFP4"]
+license = "apache-2.0"
+gated = false
+
+[[pick]]
+recipe = "nvfp4.toml"
+tested = ["dgx-spark-gb10"]
+
+[pick.needs]
+bytes = 17401429896
+arch = "muse_glimmer"
+tesserax = ">=0.8.12"
+files = ["*.safetensors"]
